@@ -1,0 +1,9 @@
+pattern,z_stat,ctx_attention,fake_docs,real_docs,score,novel,family
+president,4.72,1.75,292,260,0.812,True,0
+group,2.96,1.82,27,12,0.75,True,1
+cabinet,2.37,1.97,8,0,0.625,True,0
+irs,2.32,2.31,22,12,0.5,True,1
+he didnt,2.55,1.37,10,1,0.438,True,0
+numbers are,2.37,1.38,8,0,0.438,True,0
+says u,2.35,1.28,35,24,0.188,True,0
+<num> billion to,2.33,1.21,15,6,0.062,True,0

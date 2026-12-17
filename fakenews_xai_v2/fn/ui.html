@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explainable Fake News Detector</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#1c2233;--mute:#6b7287;--line:#e3e6ee;--acc:#4f46e5;--bad:#d93a3a;--ok:#1f9d63;--warn:#d98a00}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c2e;--ink:#e8ebf5;--mute:#9aa2bb;--line:#2a3050;--acc:#8b87ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:28px 20px 8px;max-width:1000px;margin:auto}h1{margin:0;font-size:24px}header p{margin:4px 0 0;color:var(--mute)}
+.tabs{max-width:1000px;margin:14px auto 0;padding:0 20px;display:flex;gap:6px;border-bottom:1px solid var(--line)}
+.tab{padding:9px 16px;cursor:pointer;border:none;background:none;color:var(--mute);font:inherit;border-bottom:3px solid transparent}
+.tab.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+main{max-width:1000px;margin:18px auto;padding:0 20px 50px}.pane{display:none}.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+h3{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+input,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:130px;resize:vertical}label{font-size:13px;color:var(--mute)}
+button.go{background:var(--acc);color:#fff;border:none;padding:10px 22px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+button.go:disabled{opacity:.5}button.ex{background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:5px 10px;border-radius:99px;cursor:pointer;font-size:12px;margin:0 6px 6px 0}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>*{flex:1 1 280px}
+.verdict{font-size:22px;font-weight:700}.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar>i{display:block;height:100%;border-radius:99px}.mut{color:var(--mute);font-size:13px}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;margin:0 6px 6px 0;background:var(--bg);border:1px solid var(--line)}
+.chip.red{border-color:var(--bad);color:var(--bad)}.chip.grn{border-color:var(--ok);color:var(--ok)}
+.txt{line-height:2;font-size:16px}.txt span.m{border-bottom:2px solid var(--bad)}
+.fr{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0}.fr b{width:150px;font-weight:500}
+.fr .tr{flex:1;height:10px;background:var(--bg);border-radius:4px;position:relative}.fr .tr i{position:absolute;top:0;height:100%;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute);font-weight:600}
+.disc{font-size:12px;color:var(--mute);margin-top:20px}.err{color:var(--bad)}
+</style></head><body>
+<header><h1>🔍 Explainable Fake News Detector</h1>
+<p>Hybrid statistical + neural NLP · trained on the LIAR PolitiFact dataset · SDG 16: Peace, Justice and Strong Institutions</p></header>
+<div class="tabs"><button class="tab on" data-p="a">Analyze</button><button class="tab" data-p="b">Discovered patterns</button><button class="tab" data-p="c">Model performance</button><button class="tab" data-p="d">About</button></div>
+<main>
+<section class="pane on" id="a">
+ <div class="card"><label>Headline (optional)</label><input id="title" placeholder="e.g. BREAKING: shocking truth revealed">
+  <label style="display:block;margin-top:10px">Article text or claim</label><textarea id="text" placeholder="Paste a news claim or article here…"></textarea>
+  <div style="margin-top:10px"><span class="mut">Try an example: </span><span id="exs"></span></div>
+  <div style="margin-top:8px"><button class="go" id="go">Analyze</button> <span id="msg" class="mut"></span></div></div>
+ <div id="res" style="display:none">
+  <div class="row"><div class="card"><h3>Verdict</h3><div class="verdict" id="vt"></div>
+    <div class="bar"><i id="vb"></i></div><div class="mut" id="vs"></div></div>
+   <div class="card"><h3>Model breakdown</h3><div class="mut">Statistical model</div><div class="bar"><i id="sb" style="background:var(--acc)"></i></div>
+    <div class="mut">Neural attention model</div><div class="bar"><i id="nb" style="background:var(--warn)"></i></div><div class="mut" id="fw"></div></div></div>
+  <div class="card"><h3>Where the model looked</h3><div class="txt" id="hl"></div>
+   <div class="mut">Yellow = neural attention · <span style="border-bottom:2px solid var(--bad)">red underline</span> = discovered misleading pattern</div></div>
+  <div class="row"><div class="card"><h3>Linguistic drivers</h3><div id="ld"></div><div class="mut">Right (red) pushes toward misleading, left (green) toward reliable.</div></div>
+   <div class="card"><h3>Evidence</h3><div class="mut">Discovered patterns found</div><div id="dm"></div>
+    <div class="mut" style="margin-top:8px">Terms raising suspicion</div><div id="tt"></div>
+    <div class="mut" style="margin-top:8px">Terms suggesting reliability</div><div id="rc"></div></div></div>
+ </div>
+</section>
+<section class="pane" id="b"><div class="card"><h3>Linguistic patterns discovered automatically</h3>
+ <p class="mut">Found by combining a statistical log-odds score with the neural model's attention (contextual score). Proper nouns are filtered out. “Novel” means the pattern is not in our hand-written lexicons. These are correlations in this dataset, not proof of falsehood.</p>
+ <div style="overflow-x:auto"><table id="pt"></table></div></div></section>
+<section class="pane" id="c"><div class="card"><h3>Held-out test results (LIAR test set)</h3><div style="overflow-x:auto"><table id="mt"></table></div>
+ <p class="mut">LIAR is a hard benchmark of short statements; text-only models typically reach about 60–65% accuracy, so treat scores as a triage aid, not a verdict.</p></div></section>
+<section class="pane" id="d"><div class="card"><h3>How it works</h3>
+ <p><b>1. Linguistic features:</b> emotional, sensational, uncertain and absolutist language, CAPS, punctuation, clickbait, attribution cues.<br>
+ <b>2. Statistical model:</b> TF-IDF n-grams + linguistic + discovered-pattern features → logistic regression.<br>
+ <b>3. Neural model:</b> PPMI-SVD semantic embeddings → sequence convolution → attention pooling.<br>
+ <b>4. Fusion + pattern discovery:</b> both models are blended, and a discovery step mines new indicators.<br>
+ <b>5. Explanations:</b> every prediction shows attention highlights, feature drivers and matched patterns.</p>
+ <p class="disc">Limitations: writing style is a proxy, not a fact-check. Always verify claims with trusted sources.</p></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(0)+"%";
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab,.pane").forEach(e=>e.classList.remove("on"));t.classList.add("on");$(t.dataset.p).classList.add("on")});
+const EX=[["Sensational","BREAKING: SHOCKING truth they are hiding!","Absolutely everyone knows this is the worst scandal in history!!! Nobody is talking about it, and insiders allegedly claim it is 100% proven. Share before it gets deleted!"],
+["Neutral report","Council approves budget","The city council approved a new budget on Tuesday, according to a spokesperson. About 20 percent of residents may be affected, officials said, and the plan will be reviewed in March."],
+["Political claim","","Barack Obama never released his plan and every single hospital in the country will be closed by next year."]];
+EX.forEach(e=>{const b=document.createElement("button");b.className="ex";b.textContent=e[0];b.onclick=()=>{$("title").value=e[1];$("text").value=e[2]};$("exs").appendChild(b)});
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const nice=s=>s.replace(/_/g," ");
+$("go").onclick=async()=>{$("go").disabled=true;$("msg").textContent="Analyzing…";$("msg").className="mut";
+ try{const r=await fetch("/api/analyze",{method:"POST",body:JSON.stringify({title:$("title").value,text:$("text").value})});const d=await r.json();
+  if(d.error){$("msg").textContent=d.error;$("msg").className="err";return}
+  $("msg").textContent="";$("res").style.display="block";const p=d.prob_misleading;
+  const [lab,col]=p<.4?["Likely reliable","var(--ok)"]:p<.6?["Uncertain","var(--warn)"]:["Likely misleading","var(--bad)"];
+  $("vt").textContent=lab;$("vt").style.color=col;$("vb").style.width=pct(p);$("vb").style.background=col;$("vs").textContent="Probability of misleading language: "+pct(p);
+  $("sb").style.width=pct(d.statistical);$("nb").style.width=pct(d.neural);$("fw").textContent=`Statistical ${pct(d.statistical)} · Neural ${pct(d.neural)} · fusion weight ${d.fusion_weight_stat.toFixed(1)}`;
+  $("hl").innerHTML=d.segments.map(s=>`<span class="${s.m?"m":""}" title="attention ${s.a}" style="background:rgba(255,193,7,${Math.min(s.a/4,1)*0.75})">${esc(s.t)}</span>`).join("");
+  const mx=Math.max(.01,...d.linguistic_drivers.map(f=>Math.abs(f[1])));
+  $("ld").innerHTML=d.linguistic_drivers.length?d.linguistic_drivers.map(f=>{const w=Math.abs(f[1])/mx*50,pos=f[1]>0;return `<div class="fr"><b>${nice(f[0])}</b><div class="tr"><i style="${pos?"left:50%":"right:50%"};width:${w}%;background:var(${pos?"--bad":"--ok"})"></i></div></div>`}).join(""):'<span class="mut">No strong linguistic drivers.</span>';
+  const chips=(a,c)=>a.length?a.map(x=>`<span class="chip ${c}">${esc(Array.isArray(x)?x[0]:x)}</span>`).join(""):'<span class="mut">none</span>';
+  $("dm").innerHTML=chips(d.discovered_matches,"red");$("tt").innerHTML=chips(d.top_terms,"red");$("rc").innerHTML=chips(d.reliable_cues,"grn");
+ }catch(e){$("msg").textContent="Error: "+e;$("msg").className="err"}finally{$("go").disabled=false}};
+fetch("/api/patterns").then(r=>r.json()).then(p=>{$("pt").innerHTML="<tr><th>Pattern</th><th>Stat z</th><th>Context attention</th><th>Fake docs</th><th>Real docs</th><th>Novel</th><th>Family</th></tr>"+
+ p.map(x=>`<tr><td><b>${esc(String(x.pattern))}</b></td><td>${x.z_stat}</td><td>${x.ctx_attention}</td><td>${x.fake_docs}</td><td>${x.real_docs}</td><td>${x.novel?"✔":""}</td><td>${x.family}</td></tr>`).join("")});
+fetch("/api/metrics").then(r=>r.json()).then(m=>{let h="<tr><th>Model</th><th>Accuracy</th><th>F1</th><th>AUC</th></tr>";
+ for(const[k,v]of Object.entries(m)){if(typeof v==="object")h+=`<tr><td>${k}</td><td>${v.acc}</td><td>${v.f1}</td><td>${v.auc}</td></tr>`;else if(k.startsWith("majority"))h+=`<tr><td>${k}</td><td>${v}</td><td>–</td><td>–</td></tr>`}$("mt").innerHTML=h});
+</script></body></html>
